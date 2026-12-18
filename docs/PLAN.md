@@ -18,12 +18,13 @@ deliverable can be shown, not when the code exists.
 ### M1 — Ingestion and retrieval (spec weekend 1)
 - [x] Core data models: `Page`, `Chunk`
 - [x] Word-based chunker with overlap that never crosses a page boundary
-- [ ] **Decision:** document set and companies (see Open decisions)
-- [ ] Download script for the chosen documents (`data/` stays out of git)
+- [x] **Decision:** document set and companies: NVIDIA, AMD, Intel 10-Ks
+- [x] Download script for the chosen documents (`data/` stays out of git)
+- [ ] First real download (needs `SEC_USER_AGENT`)
 - [ ] Text extraction page by page, keeping file, page and section
 - [ ] Embedding + vector index (local model, local store)
 - [ ] `citedoc search "<question>"` prints top-k chunks with file and page
-- [ ] README problem statement
+- [x] README problem statement
 
 ### M2 — Answers with citations (spec weekend 2)
 - [ ] Prompt + Claude call returning structured output
@@ -50,8 +51,6 @@ deliverable can be shown, not when the code exists.
 
 | # | Decision | Options | Status |
 |---|----------|---------|--------|
-| 1 | Document set | 10-K filings (spec's suggestion) / datasheets / contract templates | **Open** |
-| 2 | Companies and fiscal year (if 10-K) | 3–5 companies in one industry | **Open** |
 | 3 | Source format | EDGAR HTML (native) vs. PDF; affects how "page" is defined | **Open** |
 | 4 | SEC `User-Agent` contact | EDGAR requires a name + email in the User-Agent header | **Open** |
 | 5 | Embedding model | e.g. `BAAI/bge-small-en-v1.5` or `all-MiniLM-L6-v2` | Proposed: bge-small |
@@ -62,6 +61,8 @@ deliverable can be shown, not when the code exists.
 
 | Decision | Choice | Why |
 |----------|--------|-----|
+| Document set | Latest annual 10-K of NVIDIA, AMD and Intel | Checkable numeric answers; AI-relevant industry. Filings are public US government records |
+| Fiscal years | Most recent 10-K per company: NVIDIA FY2026 (ends late Jan 2026), AMD and Intel FY2025 (end Dec 2025) | All three cover roughly calendar 2025. The mismatched fiscal-year labels are a deliberate test of comparison questions |
 | Chunk unit | ~300 words, 50-word overlap, never across pages | Every chunk maps to exactly one page, so a citation is always a single, checkable page |
 | Layout | `src/citedoc/` package, `tests/`, `evals/`, `docs/` | Matches the spec; `src/` layout prevents tests importing the working tree by accident |
 | Workflow | Feature branches + PRs into `main`, Conventional Commits | Readable history; see [CONTRIBUTING.md](../CONTRIBUTING.md) |
