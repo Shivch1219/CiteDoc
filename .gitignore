@@ -25,3 +25,9 @@ node_modules/
 
 # Local data / outputs
 *.log
+
+# Source documents and generated indexes (rebuilt by scripts, never committed)
+data/raw/
+data/processed/
+data/index/
+logs/
