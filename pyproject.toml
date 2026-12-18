@@ -11,6 +11,9 @@ requires-python = ">=3.11"
 authors = [{ name = "Shiv" }]
 dependencies = []
 
+[project.scripts]
+citedoc = "citedoc.cli:main"
+
 [project.optional-dependencies]
 dev = [
   "pytest>=8.0",
