@@ -17,11 +17,15 @@ from __future__ import annotations
 
 import json
 import os
+import ssl
 import time
+import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
+
+import certifi
 
 SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 ARCHIVE_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession}/{document}"
@@ -78,7 +82,12 @@ def user_agent_from_env() -> str:
 
 
 def make_fetcher(user_agent: str) -> Fetcher:
-    """Build a rate-limited HTTP GET function that sends the SEC user agent."""
+    """Build a rate-limited HTTP GET function that sends the SEC user agent.
+
+    TLS uses certifi's CA bundle because some Python installs (notably python.org
+    builds on macOS) ship without one. Network failures raise ``DownloadError``.
+    """
+    tls = ssl.create_default_context(cafile=certifi.where())
     last_request = [0.0]
 
     def fetch(url: str) -> bytes:
@@ -89,8 +98,10 @@ def make_fetcher(user_agent: str) -> Fetcher:
             url, headers={"User-Agent": user_agent, "Accept-Encoding": "identity"}
         )
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
+            with urllib.request.urlopen(request, timeout=30, context=tls) as response:
                 return response.read()
+        except (urllib.error.URLError, TimeoutError) as exc:
+            raise DownloadError(f"Request to {url} failed: {exc}") from exc
         finally:
             last_request[0] = time.monotonic()
 

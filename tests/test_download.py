@@ -1,4 +1,7 @@
 import json
+import ssl
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -9,6 +12,7 @@ from citedoc.download import (
     DownloadError,
     download_filings,
     latest_10k,
+    make_fetcher,
     user_agent_from_env,
 )
 
@@ -109,3 +113,19 @@ def test_user_agent_requires_contact_email(monkeypatch: pytest.MonkeyPatch, valu
 def test_user_agent_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SEC_USER_AGENT", "  CiteDoc test@example.com ")
     assert user_agent_from_env() == "CiteDoc test@example.com"
+
+
+def test_fetcher_verifies_tls_and_reports_network_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+    contexts: list[ssl.SSLContext] = []
+
+    def failing_urlopen(request, timeout, context):
+        contexts.append(context)
+        raise urllib.error.URLError("network down")
+
+    monkeypatch.setattr(urllib.request, "urlopen", failing_urlopen)
+    with pytest.raises(DownloadError, match="network down"):
+        make_fetcher("test agent")("https://example.com/x")
+
+    assert contexts[0].verify_mode == ssl.CERT_REQUIRED
+    assert contexts[0].check_hostname
+    assert contexts[0].cert_store_stats()["x509_ca"] > 0
