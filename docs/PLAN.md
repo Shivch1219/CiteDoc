@@ -20,7 +20,7 @@ deliverable can be shown, not when the code exists.
 - [x] Word-based chunker with overlap that never crosses a page boundary
 - [x] **Decision:** document set and companies: NVIDIA, AMD, Intel 10-Ks
 - [x] Download script for the chosen documents (`data/` stays out of git)
-- [ ] First real download (needs `SEC_USER_AGENT`)
+- [x] First real download (2026-12-23)
 - [ ] Text extraction page by page, keeping file, page and section
 - [ ] Embedding + vector index (local model, local store)
 - [ ] `citedoc search "<question>"` prints top-k chunks with file and page
@@ -51,8 +51,7 @@ deliverable can be shown, not when the code exists.
 
 | # | Decision | Options | Status |
 |---|----------|---------|--------|
-| 3 | Source format | EDGAR HTML (native) vs. PDF; affects how "page" is defined | **Open** |
-| 4 | SEC `User-Agent` contact | EDGAR requires a name + email in the User-Agent header | **Open** |
+| 3 | Source format | EDGAR HTML (native) vs. PDF; affects how "page" is defined | Proposed: HTML, split at its page-break markers, citing the printed page number |
 | 5 | Embedding model | e.g. `BAAI/bge-small-en-v1.5` or `all-MiniLM-L6-v2` | Proposed: bge-small |
 | 6 | Vector store | Chroma vs. FAISS | Proposed: Chroma |
 | 7 | Claude model | Check current models and pricing at start of M2 | Later |
@@ -61,8 +60,9 @@ deliverable can be shown, not when the code exists.
 
 | Decision | Choice | Why |
 |----------|--------|-----|
-| Document set | Latest annual 10-K of NVIDIA, AMD and Intel | Checkable numeric answers; AI-relevant industry. Filings are public US government records |
+| Document set | Latest annual 10-K of NVIDIA, AMD and Intel | Checkable numeric answers; AI-relevant industry. Filings are free to access on EDGAR; the companies wrote them, so raw files are not redistributed here |
 | Fiscal years | Most recent 10-K per company: NVIDIA FY2026 (ends late Jan 2026), AMD and Intel FY2025 (end Dec 2025) | All three cover roughly calendar 2025. The mismatched fiscal-year labels are a deliberate test of comparison questions |
+| SEC `User-Agent` contact | Set per developer in the git-ignored `.env` | The SEC asks for a contact; no personal details in the repo |
 | Chunk unit | ~300 words, 50-word overlap, never across pages | Every chunk maps to exactly one page, so a citation is always a single, checkable page |
 | Layout | `src/citedoc/` package, `tests/`, `evals/`, `docs/` | Matches the spec; `src/` layout prevents tests importing the working tree by accident |
 | Workflow | Feature branches + PRs into `main`, Conventional Commits | Readable history; see [CONTRIBUTING.md](../CONTRIBUTING.md) |
