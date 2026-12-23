@@ -9,7 +9,12 @@ description = "Document Q&A agent that cites the exact passage behind every answ
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Shiv" }]
-dependencies = []
+dependencies = [
+  "certifi>=2024.7.4",
+]
+
+[project.scripts]
+citedoc = "citedoc.cli:main"
 
 [project.optional-dependencies]
 dev = [

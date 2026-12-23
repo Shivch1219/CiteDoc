@@ -1,6 +1,6 @@
 # CiteDoc
 
-A question-answering agent over a fixed set of public documents that cites the exact
+A question-answering agent over the annual reports (10-K filings) of NVIDIA, AMD and Intel that cites the exact
 passage behind every answer, declines when the documents don't cover the question, and
 ships with a scored eval suite and a CI gate that fails when answer quality drops.
 
@@ -39,6 +39,13 @@ Open in GitHub Codespaces (**Code → Codespaces → Create codespace on main**)
 python3.12 -m venv .venv && source .venv/bin/activate
 make install
 make check
+```
+
+To fetch the source documents (latest 10-Ks for NVIDIA, AMD and Intel from SEC EDGAR),
+copy `.env.example` to `.env`, set `SEC_USER_AGENT` to a name and contact email, then:
+
+```bash
+make download        # saves to data/raw/ with a manifest.json of sources
 ```
 
 `make help` lists all commands. See [CONTRIBUTING.md](CONTRIBUTING.md) for branch,
